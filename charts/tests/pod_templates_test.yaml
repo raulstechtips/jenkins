@@ -104,13 +104,25 @@ tests:
           pattern: '(?s)- name: "builder-large".*?label: "jenkins-jenkins-builder-large builder-large"\n\s+nodeUsageMode: "EXCLUSIVE"'
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: 'label: "jenkins-jenkins-builder-large builder-large"\n(?:[^\n]*\n){3}\s+serviceAccount: "default"\n\s+slaveConnectTimeoutStr: "100"\n\s+yaml: \|-\n\s+apiVersion: v1\n\s+kind: Pod\n\s+spec:\n\s+automountServiceAccountToken: false\n\s+yamlMergeStrategy'
+          pattern: 'label: "jenkins-jenkins-builder-large builder-large"\n(?:[^\n]*\n){3}\s+serviceAccount: "default"\n\s+slaveConnectTimeoutStr: "100"\n\s+yaml: \|-\n\s+apiVersion: v1\n\s+kind: Pod\n\s+spec:\n\s+automountServiceAccountToken: false\n\s+containers:\n\s+- name: kaniko\n'
 
-  - it: gives the builder-large Kaniko container a 10Gi request and a 12Gi limit
+  - it: gives the builder-large Kaniko container a 10m CPU and 10Gi memory request and a 12Gi limit by default
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-large".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitMemory: 12Gi\n\s+resourceRequestCpu: 10m\n\s+resourceRequestMemory: 10Gi\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+          pattern: '(?s)- name: "builder-large".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: '(?s)- name: "builder-large".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+containers:\n\s+- name: kaniko\n\s+resources:\n\s+limits:\n\s+memory: 12Gi\n\s+requests:\n\s+cpu: 10m\n\s+memory: 10Gi\n'
+
+  - it: lets jenkins.kanikoResources.large override single builder-large Kaniko resource keys
+    set:
+      jenkins.kanikoResources.large.requests.cpu: "2"
+      jenkins.kanikoResources.large.limits.cpu: "4"
+    asserts:
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: '(?s)- name: "builder-large".*?yaml: \|-\n.*?- name: kaniko\n\s+resources:\n\s+limits:\n\s+cpu: "4"\n\s+memory: 12Gi\n\s+requests:\n\s+cpu: "2"\n\s+memory: 10Gi\n'
 
   - it: applies jenkins.agentAffinity to the builder-large template
     set:
@@ -125,7 +137,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-large".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+affinity:\n\s+nodeAffinity:.*?- node-a\n\s+- node-b'
+          pattern: '(?s)- name: "builder-large".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+containers:\n.*?\n\s+affinity:\n\s+nodeAffinity:.*?- node-a\n\s+- node-b'
 
   - it: adds an EXCLUSIVE builder-medium template with the builder-medium label and no cluster token
     asserts:
@@ -134,13 +146,25 @@ tests:
           pattern: '(?s)- name: "builder-medium".*?label: "jenkins-jenkins-builder-medium builder-medium"\n\s+nodeUsageMode: "EXCLUSIVE"'
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: 'label: "jenkins-jenkins-builder-medium builder-medium"\n(?:[^\n]*\n){3}\s+serviceAccount: "default"\n\s+slaveConnectTimeoutStr: "100"\n\s+yaml: \|-\n\s+apiVersion: v1\n\s+kind: Pod\n\s+spec:\n\s+automountServiceAccountToken: false\n\s+yamlMergeStrategy'
+          pattern: 'label: "jenkins-jenkins-builder-medium builder-medium"\n(?:[^\n]*\n){3}\s+serviceAccount: "default"\n\s+slaveConnectTimeoutStr: "100"\n\s+yaml: \|-\n\s+apiVersion: v1\n\s+kind: Pod\n\s+spec:\n\s+automountServiceAccountToken: false\n\s+containers:\n\s+- name: kaniko\n'
 
-  - it: gives the builder-medium Kaniko container a 5Gi request and a 7Gi limit
+  - it: gives the builder-medium Kaniko container a 10m CPU and 5Gi memory request and a 7Gi limit by default
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-medium".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitMemory: 7Gi\n\s+resourceRequestCpu: 10m\n\s+resourceRequestMemory: 5Gi\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+          pattern: '(?s)- name: "builder-medium".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: '(?s)- name: "builder-medium".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+containers:\n\s+- name: kaniko\n\s+resources:\n\s+limits:\n\s+memory: 7Gi\n\s+requests:\n\s+cpu: 10m\n\s+memory: 5Gi\n'
+
+  - it: lets jenkins.kanikoResources.medium override single builder-medium Kaniko resource keys
+    set:
+      jenkins.kanikoResources.medium.requests.cpu: "2"
+      jenkins.kanikoResources.medium.limits.cpu: "4"
+    asserts:
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: '(?s)- name: "builder-medium".*?yaml: \|-\n.*?- name: kaniko\n\s+resources:\n\s+limits:\n\s+cpu: "4"\n\s+memory: 7Gi\n\s+requests:\n\s+cpu: "2"\n\s+memory: 5Gi\n'
 
   - it: applies jenkins.agentAffinity to the builder-medium template
     set:
@@ -155,7 +179,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-medium".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+affinity:\n\s+nodeAffinity:.*?- node-a\n\s+- node-b'
+          pattern: '(?s)- name: "builder-medium".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+containers:\n.*?\n\s+affinity:\n\s+nodeAffinity:.*?- node-a\n\s+- node-b'
 
   - it: keeps generic and deployer unchanged next to the builder
     asserts:

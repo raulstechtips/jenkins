@@ -105,6 +105,21 @@ jenkins:
         enabled: true # security-relevant default restated on purpose
   # Place both agent pod templates (generic and deployer) on chosen nodes.
   agentAffinity: {} # Kubernetes affinity read by the agent yamlTemplates; empty allows any node.
+  # Kaniko container resources for builder-medium and builder-large, read by their yamlTemplates.
+  # Override single keys per environment, for example jenkins.kanikoResources.large.requests.cpu.
+  kanikoResources:
+    medium:
+      requests:
+        cpu: 10m # Reserve little CPU; the build uses free CPU without a limit.
+        memory: 5Gi # Reserve the build memory, so only a node with room schedules the pod.
+      limits:
+        memory: 7Gi # Cap build memory; no CPU key means no CPU limit.
+    large:
+      requests:
+        cpu: 10m # Reserve little CPU; the build uses free CPU without a limit.
+        memory: 10Gi # Reserve the build memory, so only a node with room schedules the pod.
+      limits:
+        memory: 12Gi # Cap build memory; the Dockerfile allows Node up to 8 GiB. No CPU key means no CPU limit.
   # Use the generic pod for build work without cluster credentials.
   agent:
     showRawYaml: false # Keep full pod definitions out of build logs.
@@ -219,11 +234,16 @@ jenkins:
       podLabels:
         jenkins/jenkins-jenkins-agent: "true" # Match release jenkins and agent component jenkins-agent.
       # Give image builds no cluster token; Kaniko needs root inside the container only.
+      # Set the Kaniko resources from jenkins.kanikoResources.large.
       yamlTemplate: |-
         apiVersion: v1
         kind: Pod
         spec:
           automountServiceAccountToken: false
+          containers:
+            - name: kaniko
+              resources:
+                {{- toYaml .Values.kanikoResources.large | nindent 8 }}
           {{- with .Values.agentAffinity }}
           affinity:
             {{- toYaml . | nindent 4 }}
@@ -238,13 +258,14 @@ jenkins:
           args: "" # Pass no arguments; the upstream template requires the key.
           TTYEnabled: true # Keep cat running while it waits for input.
           runAsUser: 0 # Kaniko must unpack image layers as root.
+          # Leave the fields blank so the yamlTemplate resources apply; the map stops the agent defaults.
           resources:
             requests:
-              cpu: 10m # Reserve little CPU; the build uses free CPU without a limit.
-              memory: 10Gi # Reserve the build memory, so only a node with room schedules the pod.
+              cpu: "" # Set in yamlTemplate from jenkins.kanikoResources.large.
+              memory: "" # Set in yamlTemplate from jenkins.kanikoResources.large.
             limits:
-              cpu: "" # Set no CPU limit; the upstream template requires the key.
-              memory: 12Gi # Cap build memory; the Dockerfile allows Node up to 8 GiB.
+              cpu: "" # Set in yamlTemplate from jenkins.kanikoResources.large.
+              memory: "" # Set in yamlTemplate from jenkins.kanikoResources.large.
     # Same as builder, for image builds that need more than 4Gi but less than builder-large.
     builder-medium:
       podName: builder-medium # Give medium image build pods a separate name.
@@ -255,11 +276,16 @@ jenkins:
       podLabels:
         jenkins/jenkins-jenkins-agent: "true" # Match release jenkins and agent component jenkins-agent.
       # Give image builds no cluster token; Kaniko needs root inside the container only.
+      # Set the Kaniko resources from jenkins.kanikoResources.medium.
       yamlTemplate: |-
         apiVersion: v1
         kind: Pod
         spec:
           automountServiceAccountToken: false
+          containers:
+            - name: kaniko
+              resources:
+                {{- toYaml .Values.kanikoResources.medium | nindent 8 }}
           {{- with .Values.agentAffinity }}
           affinity:
             {{- toYaml . | nindent 4 }}
@@ -274,13 +300,14 @@ jenkins:
           args: "" # Pass no arguments; the upstream template requires the key.
           TTYEnabled: true # Keep cat running while it waits for input.
           runAsUser: 0 # Kaniko must unpack image layers as root.
+          # Leave the fields blank so the yamlTemplate resources apply; the map stops the agent defaults.
           resources:
             requests:
-              cpu: 10m # Reserve little CPU; the build uses free CPU without a limit.
-              memory: 5Gi # Reserve the build memory, so only a node with room schedules the pod.
+              cpu: "" # Set in yamlTemplate from jenkins.kanikoResources.medium.
+              memory: "" # Set in yamlTemplate from jenkins.kanikoResources.medium.
             limits:
-              cpu: "" # Set no CPU limit; the upstream template requires the key.
-              memory: 7Gi # Cap build memory.
+              cpu: "" # Set in yamlTemplate from jenkins.kanikoResources.medium.
+              memory: "" # Set in yamlTemplate from jenkins.kanikoResources.medium.
   # Allow the credentials provider to watch labelled Secrets.
   rbac:
     readSecrets: true # Grant the controller get, watch and list access to Secrets.
