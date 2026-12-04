@@ -2,7 +2,7 @@ project-config:
   project-name: jenkins
   project-description: "Jenkins wrapper chart and baked controller image"
   project-namespace: jenkins
-  publish-targets: [harbor]
+  publish-targets: [ghcr]
   test-command: "bash plugins/lock.sh --check"
   docker-image:
     name: jenkins-controller
@@ -18,4 +18,4 @@ project-config:
     helm-package-upload: true
     helm-install: false
     helm-clean-install: false
-    argo-deploy: true
+    argo-deploy: false
