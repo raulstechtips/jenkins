@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Publish the chart and the `jenkins-controller` image to GHCR instead of Harbor, so the PROD cluster pulls Jenkins without a dependency on the dev cluster. Turn off `argo-deploy`, because Jenkins no longer runs on the dev cluster; change the PROD Argo file in `cluster-config` by hand ([DEVSECOPS-230](https://raulstechtips.atlassian.net/browse/DEVSECOPS-230)).
 - Move the Kaniko container resources of `builder-medium` and `builder-large` into the new `jenkins.kanikoResources.medium` and `jenkins.kanikoResources.large` values. The pod `yamlTemplate` reads them, so an environment values file can override one key, such as `jenkins.kanikoResources.large.requests.cpu`, without a copy of the Kaniko container. The defaults are the same as before: no CPU limit, a 10m CPU request, and 5Gi/7Gi (medium) and 10Gi/12Gi (large) memory ([DEVSECOPS-23](https://raulstechtips.atlassian.net/browse/DEVSECOPS-23)).
 
 ### Fixed
