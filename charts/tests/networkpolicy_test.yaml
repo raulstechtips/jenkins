@@ -1,0 +1,115 @@
+suite: Jenkins NetworkPolicies (prod profile)
+templates:
+  - templates/networkpolicy.yaml
+release:
+  name: jenkins
+  namespace: jenkins
+tests:
+  - it: renders no NetworkPolicy for the dev profile
+    set:
+      global.activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: lets global.activeProfile win over activeProfile
+    set:
+      activeProfile: dev
+      global.activeProfile: prod
+    asserts:
+      - hasDocuments: { count: 5 }
+
+  - it: denies all traffic in the jenkins namespace except DNS egress
+    documentIndex: 0
+    asserts:
+      - equal: { path: metadata.name, value: jenkins-default-deny }
+      - equal: { path: spec.podSelector, value: {} }
+      - isNull: { path: spec.ingress }
+      - lengthEqual: { path: spec.egress, count: 1 }
+
+  - it: keeps the upstream controller policy name and lets only Traefik and agents reach the controller
+    documentIndex: 1
+    set:
+      global.apiServerCidrs: [10.10.16.0/24]
+    asserts:
+      - equal: { path: metadata.name, value: jenkins-jenkins-controller }
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: traefik } }
+                  podSelector: { matchLabels: { app.kubernetes.io/name: traefik } }
+              ports:
+                - { port: 8080, protocol: TCP }
+            - from:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: jenkins } }
+                  podSelector: { matchLabels: { jenkins/jenkins-jenkins-agent: "true" } }
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: jenkins-builds } }
+                  podSelector: { matchLabels: { jenkins/jenkins-jenkins-agent: "true" } }
+              ports:
+                - { port: 8080, protocol: TCP }
+                - { port: 50000, protocol: TCP }
+      - equal:
+          path: spec.egress[0]
+          value:
+            to:
+              - ipBlock: { cidr: 10.10.16.0/24 }
+            ports:
+              - { port: 6443, protocol: TCP }
+
+  - it: gives agents egress to the controller, Traefik, public internet and the extra rules, with no ingress
+    documentIndex: 2
+    set:
+      networkPolicy.agentExtraEgress:
+        - to: [{ ipBlock: { cidr: 10.29.30.0/24 } }]
+          ports: [{ port: 443, protocol: TCP }]
+    asserts:
+      - equal: { path: metadata.name, value: jenkins-jenkins-agent }
+      - equal: { path: spec.policyTypes, value: [Ingress, Egress] }
+      - isNull: { path: spec.ingress }
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: jenkins } }
+                podSelector: { matchLabels: { app.kubernetes.io/component: jenkins-controller, app.kubernetes.io/instance: jenkins } }
+            ports:
+              - { port: 8080, protocol: TCP }
+              - { port: 50000, protocol: TCP }
+      - equal:
+          path: spec.egress[2].ports
+          value:
+            - { port: 8443, protocol: TCP }
+      - equal:
+          path: spec.egress[3].to[0].ipBlock.except
+          value: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      - equal:
+          path: spec.egress[4]
+          value:
+            to: [{ ipBlock: { cidr: 10.29.30.0/24 } }]
+            ports: [{ port: 443, protocol: TCP }]
+
+  - it: gives only deployer agents the API server
+    documentIndex: 3
+    asserts:
+      - equal: { path: spec.podSelector.matchLabels, value: { jenkins/jenkins-jenkins-deployer: "true" } }
+      - equal: { path: spec.policyTypes, value: [Egress] }
+      - equal:
+          path: spec.egress
+          value:
+            - ports:
+                - { port: 6443, protocol: TCP }
+
+  - it: gives every pod in jenkins-builds the agent egress and no ingress
+    documentIndex: 4
+    asserts:
+      - equal: { path: metadata.namespace, value: jenkins-builds }
+      - equal: { path: spec.podSelector, value: {} }
+      - isNull: { path: spec.ingress }
+      - lengthEqual: { path: spec.egress, count: 4 }
+
+  - it: stops when builder-medium uses another namespace than builder
+    set:
+      jenkins.additionalAgents.builder-medium.namespace: jenkins
+    asserts:
+      - failedTemplate:
+          errorMessage: jenkins.additionalAgents.builder-medium.namespace must be jenkins-builds, the same as builder

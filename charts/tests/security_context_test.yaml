@@ -1,0 +1,18 @@
+suite: Controller security context (Pod Security restricted)
+templates:
+  - charts/jenkins/templates/jenkins-controller-statefulset.yaml
+release:
+  name: jenkins
+  namespace: jenkins
+tests:
+  - it: runs the controller pod as nonroot with the RuntimeDefault seccomp profile
+    asserts:
+      - equal: { path: spec.template.spec.securityContext.runAsNonRoot, value: true }
+      - equal: { path: spec.template.spec.securityContext.seccompProfile.type, value: RuntimeDefault }
+
+  - it: drops all capabilities in every controller container
+    asserts:
+      - equal: { path: "spec.template.spec.containers[0].securityContext.capabilities.drop", value: [ALL] }
+      - equal: { path: "spec.template.spec.containers[1].securityContext.capabilities.drop", value: [ALL] }
+      - equal: { path: "spec.template.spec.initContainers[0].securityContext.capabilities.drop", value: [ALL] }
+      - equal: { path: "spec.template.spec.initContainers[1].securityContext.capabilities.drop", value: [ALL] }

@@ -1,0 +1,119 @@
+{{- if eq (include "jenkins-wrapper.activeProfile" .) "prod" }}
+{{- /*
+prod only. Other profiles (dev) render no NetworkPolicy.
+Every pod in the jenkins namespace gets a default deny with DNS egress. Then each pod group gets
+only the traffic it needs. All pods in the build namespace are Kaniko builders.
+The controller and agent policies keep the upstream chart names: prune is off, so the same name
+replaces the old upstream policy instead of leaving it beside the new one.
+*/ -}}
+{{- $np := .Values.networkPolicy }}
+{{- $rel := .Release.Name }}
+{{- $ns := .Release.Namespace }}
+{{- $buildNs := include "jenkins-wrapper.buildNamespace" . }}
+{{- $agentLabel := include "jenkins-wrapper.agentLabel" . }}
+{{- $deployerLabel := printf "jenkins/%s-%s" $rel .Values.jenkins.additionalAgents.deployer.componentName }}
+{{- $ctl := .Values.jenkins.controller }}
+{{- $controllerSelector := dict "app.kubernetes.io/component" $ctl.componentName "app.kubernetes.io/instance" $rel }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-default-deny
+  namespace: {{ $ns }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    {{- include "jenkins-wrapper.np.dns" . | indent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-{{ $ctl.componentName }}
+  namespace: {{ $ns }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- toYaml $controllerSelector | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # UI and GitHub webhook come through Traefik.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: {{ $ctl.targetPort }}, protocol: TCP }
+    # Agents in this namespace and the Kaniko builders in the build namespace.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $ns }}
+          podSelector:
+            matchLabels:
+              {{ $agentLabel }}: "true"
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $buildNs }}
+          podSelector:
+            matchLabels:
+              {{ $agentLabel }}: "true"
+      ports:
+        - { port: {{ $ctl.targetPort }}, protocol: TCP }
+        - { port: {{ $ctl.agentListenerPort }}, protocol: TCP }
+  egress:
+    # Agent pods, Secrets and the configuration reload sidecar.
+    {{- include "jenkins-wrapper.np.apiServer" . | indent 4 }}
+    # Keycloak login, GitHub and the update center.
+    {{- include "jenkins-wrapper.np.traefikAndPublic" . | indent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-{{ .Values.jenkins.agent.componentName }}
+  namespace: {{ $ns }}
+spec:
+  podSelector:
+    matchLabels:
+      {{ $agentLabel }}: "true"
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    {{- include "jenkins-wrapper.np.agentEgress" . | indent 4 }}
+---
+# Only deployer agents get the API server (their ServiceAccount has the deployment bindings).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-{{ .Values.jenkins.additionalAgents.deployer.componentName }}
+  namespace: {{ $ns }}
+spec:
+  podSelector:
+    matchLabels:
+      {{ $deployerLabel }}: "true"
+  policyTypes:
+    - Egress
+  egress:
+    {{- include "jenkins-wrapper.np.apiServer" . | indent 4 }}
+---
+# Kaniko builders: no ingress. No API server: the pods have no token.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-builder
+  namespace: {{ $buildNs }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    {{- include "jenkins-wrapper.np.agentEgress" . | indent 4 }}
+{{- end }}
