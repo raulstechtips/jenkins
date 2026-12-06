@@ -1,0 +1,30 @@
+suite: Kaniko build namespace
+templates:
+  - templates/build-namespace.yaml
+release:
+  name: jenkins
+  namespace: jenkins
+tests:
+  - it: creates jenkins-builds with Pod Security baseline
+    documentIndex: 0
+    asserts:
+      - isKind: { of: Namespace }
+      - equal: { path: metadata.name, value: jenkins-builds }
+      - equal:
+          path: metadata.labels
+          value:
+            pod-security.kubernetes.io/enforce: baseline
+            pod-security.kubernetes.io/warn: baseline
+            pod-security.kubernetes.io/audit: baseline
+
+  - it: lets the controller ServiceAccount run agent pods in jenkins-builds
+    documentIndex: 2
+    asserts:
+      - isKind: { of: RoleBinding }
+      - equal: { path: metadata.namespace, value: jenkins-builds }
+      - equal: { path: roleRef.name, value: jenkins-schedule-agents }
+      - equal:
+          path: subjects
+          value:
+            - { kind: ServiceAccount, name: jenkins, namespace: jenkins }
+

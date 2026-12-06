@@ -95,6 +95,24 @@ The values file has two parts.
 | `organizationFolders` | `[]` | GitHub organization folders: `{name, owner}`. |
 | `jenkins` | our overrides | Upstream chart values: controller image, agents, persistence. Plugin pins live in `plugins/plugins.txt`. |
 | `jenkins.agentAffinity` | `{}` | Kubernetes affinity for both agent pod templates (generic and deployer). Empty allows any node. |
+| `activeProfile` | `prod` | `prod` renders the NetworkPolicies. `dev` renders none. `global.activeProfile` wins. |
+| `networkPolicy.apiServer` | `port: 6443`, `cidrs: []` | API server egress for the controller and the `deployer` agents. `global.apiServerCidrs` wins over `cidrs`. Both empty: any address on the port. |
+| `networkPolicy.traefik.*` | `traefik`, `app.kubernetes.io/name: traefik`, `websecurePort: 8443` | Traefik pods: the only ingress source of the UI and webhook, and the egress path to internal hosts (Keycloak, Infisical, MinIO, Harbor). |
+| `networkPolicy.publicEgress.except` | RFC 1918 and link-local ranges | Ranges blocked in the public internet egress. |
+| `networkPolicy.agentExtraEgress` | `[]` | More egress rules (NetworkPolicy egress rule list) for all agent pods, for example the API servers of another cluster. |
+
+With the `prod` profile, every pod in the `jenkins` namespace gets a default deny with DNS egress, then:
+
+| Pods | Ingress from | Egress to |
+| --- | --- | --- |
+| controller | Traefik on 8080; agents of both namespaces on 8080 and 50000 | API server, Traefik, public internet |
+| agents (`jenkins`) | none | controller, Traefik, public internet, `agentExtraEgress` |
+| `deployer` agents | none | also the API server |
+| all pods in `jenkins-builds` | none | controller, Traefik, public internet, `agentExtraEgress` |
+
+The controller and agent policies keep the upstream chart names. With prune off, a sync replaces the old upstream policies.
+
+Pod security: the controller and every agent container meet the Pod Security `restricted` level. `jenkins.agent.restrictedPssSecurityContext` makes the Kubernetes plugin set the missing restricted fields on each agent container, also on containers that pipelines add. The Kaniko containers run as root, so the `builder` templates run in the `jenkins-builds` namespace, which the chart creates with Pod Security `baseline`.
 
 If you turn on a resource and you do not set a required value, `helm template` stops with an error message.
 
@@ -108,6 +126,8 @@ Jenkins has two pod templates.
 | `deployer` | Deploy stages only. | `admin` in the namespaces of `deployNamespaces` only. |
 
 The `deployer` template is EXCLUSIVE. Jenkins uses it only when a stage asks for the label `deployer`.
+
+The Kaniko templates `builder`, `builder-medium` and `builder-large` run in the `jenkins-builds` namespace. A pipeline that uses `inheritFrom 'builder'` must also set `namespace 'jenkins-builds'`: the Kubernetes plugin does not take the namespace from the parent template.
 
 ```groovy
 stage('deploy') {

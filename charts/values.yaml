@@ -78,6 +78,34 @@ webhookRoute:
 deployNamespaces: [] # Grant no deployment rights until namespaces are listed.
 sharedLibraries: [] # Add explicit libraries with name, repo and optional defaultVersion.
 organizationFolders: [] # Add App-owned organization folders with name and owner.
+# prod -> render the wrapper NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicy.
+# Set global.activeProfile in cluster-config: it wins over this value.
+activeProfile: prod
+# Used only when the active profile is prod. Every pod gets a default deny with DNS egress, then:
+# controller: ingress from Traefik and the agents; egress to the API server, Traefik and public internet.
+# agents (both namespaces): egress to the controller, Traefik, public internet and agentExtraEgress.
+# deployer agents: also the API server.
+networkPolicy:
+  # The policy sees the API server node IPs on this port, not the kubernetes Service IP.
+  # global.apiServerCidrs, when set, wins over cidrs. Both empty -> any address on this port.
+  apiServer:
+    port: 6443
+    cidrs: []
+  # Traefik pods: UI and webhook ingress, and egress to internal hosts (Keycloak, Infisical, MinIO).
+  traefik:
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+    websecurePort: 8443 # Container port: the policy sees the pod port, not the Service port.
+  publicEgress:
+    # Address ranges blocked inside the public internet rule (private and link-local).
+    except:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+  # More egress rules for all agent pods (NetworkPolicyEgressRule list), for example the dev cluster.
+  agentExtraEgress: []
 # Override only the required upstream behavior.
 jenkins:
   # Configure controller startup from Git.
@@ -88,6 +116,21 @@ jenkins:
       repository: raulstechtips/jenkins-controller # Built from plugins/Dockerfile.
       tag: "0.1.0" # Release packaging supplies <version>@sha256:<digest>.
     installPlugins: false # Plugins are already installed in the controller image.
+    # Pod security restricted level: nonroot, RuntimeDefault seccomp, no capabilities.
+    podSecurityContextOverride:
+      runAsUser: 1000
+      runAsNonRoot: true
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
     overwritePlugins: true # Clear old PVC plugins before copying the image's plugin set.
     # Keep recovery credentials available when the identity provider is down.
     admin:
@@ -103,6 +146,11 @@ jenkins:
     sidecars:
       configAutoReload:
         enabled: true # security-relevant default restated on purpose
+        containerSecurityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
   # Place both agent pod templates (generic and deployer) on chosen nodes.
   agentAffinity: {} # Kubernetes affinity read by the agent yamlTemplates; empty allows any node.
   # Kaniko container resources for builder-medium and builder-large, read by their yamlTemplates.
@@ -123,6 +171,10 @@ jenkins:
   # Use the generic pod for build work without cluster credentials.
   agent:
     showRawYaml: false # Keep full pod definitions out of build logs.
+    # The plugin sets restricted fields on every agent container that does not set them itself:
+    # no privilege escalation, runAsNonRoot, RuntimeDefault seccomp, all capabilities dropped.
+    # This also covers the containers that pipelines add. Kaniko sets its own fields (builders).
+    restrictedPssSecurityContext: true
     podName: generic # Give the default build pod a clear name.
     customJenkinsLabels: [generic] # Let pipelines request the generic agent.
     # Reserve little CPU so agent pods fit on the small nodes; other upstream resource defaults stay.
@@ -191,6 +243,9 @@ jenkins:
     # Merge a Kaniko image build template into the same upstream Kubernetes cloud.
     builder:
       podName: builder # Give image build pods a separate name.
+      # Kaniko runs as root, so image builds run in their own namespace (Pod Security baseline).
+      # The jenkins namespace can then use restricted. builder-medium and builder-large must match.
+      namespace: jenkins-builds
       componentName: jenkins-builder # Do not share the generic Jenkins label.
       customJenkinsLabels: [builder] # Let image build stages request this agent.
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
@@ -198,11 +253,23 @@ jenkins:
       podLabels:
         jenkins/jenkins-jenkins-agent: "true" # Match release jenkins and agent component jenkins-agent.
       # Give image builds no cluster token; Kaniko needs root inside the container only.
+      # jnlp runs as the agent user. The kaniko container sets every field, so the plugin keeps them.
       yamlTemplate: |-
         apiVersion: v1
         kind: Pod
         spec:
           automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 1000
+          containers:
+            - name: kaniko
+              securityContext:
+                runAsUser: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: false
+                capabilities: {}
+                seccompProfile:
+                  type: RuntimeDefault
           {{- with .Values.agentAffinity }}
           affinity:
             {{- toYaml . | nindent 4 }}
@@ -227,6 +294,7 @@ jenkins:
     # Same as builder, for image builds that need more memory (the Infisical fork build).
     builder-large:
       podName: builder-large # Give large image build pods a separate name.
+      namespace: jenkins-builds # Same namespace as builder.
       componentName: jenkins-builder-large # Do not share the builder Jenkins label.
       customJenkinsLabels: [builder-large] # Let large image build stages request this agent.
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
@@ -240,8 +308,17 @@ jenkins:
         kind: Pod
         spec:
           automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 1000
           containers:
             - name: kaniko
+              securityContext:
+                runAsUser: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: false
+                capabilities: {}
+                seccompProfile:
+                  type: RuntimeDefault
               resources:
                 {{- toYaml .Values.kanikoResources.large | nindent 8 }}
           {{- with .Values.agentAffinity }}
@@ -269,6 +346,7 @@ jenkins:
     # Same as builder, for image builds that need more than 4Gi but less than builder-large.
     builder-medium:
       podName: builder-medium # Give medium image build pods a separate name.
+      namespace: jenkins-builds # Same namespace as builder.
       componentName: jenkins-builder-medium # Do not share the builder Jenkins label.
       customJenkinsLabels: [builder-medium] # Let medium image build stages request this agent.
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
@@ -282,8 +360,17 @@ jenkins:
         kind: Pod
         spec:
           automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 1000
           containers:
             - name: kaniko
+              securityContext:
+                runAsUser: 0
+                runAsNonRoot: false
+                allowPrivilegeEscalation: false
+                capabilities: {}
+                seccompProfile:
+                  type: RuntimeDefault
               resources:
                 {{- toYaml .Values.kanikoResources.medium | nindent 8 }}
           {{- with .Values.agentAffinity }}
@@ -311,9 +398,9 @@ jenkins:
   # Allow the credentials provider to watch labelled Secrets.
   rbac:
     readSecrets: true # Grant the controller get, watch and list access to Secrets.
-  # Use upstream controller and agent network isolation.
+  # Off: the wrapper renders its own prod-only NetworkPolicies (templates/networkpolicy.yaml).
   networkPolicy:
-    enabled: true # Restrict agent connections with the chart policy.
+    enabled: false
   # Keep controller data across pod replacement.
   persistence:
     enabled: true # security-relevant default restated on purpose
