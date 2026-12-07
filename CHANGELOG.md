@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Give the non-root deployer writable Helm configuration, cache, and data directories under the agent workspace. This fixes `helm repo add` failing with `mkdir /.config: permission denied` ([DEVSECOPS-218](https://raulstechtips.atlassian.net/browse/DEVSECOPS-218)).
+
 ## [0.1.0] - 2026-11-08
 
 ### Added

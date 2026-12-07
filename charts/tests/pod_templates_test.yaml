@@ -58,6 +58,12 @@ tests:
           path: data["jcasc-default-config.yaml"]
           pattern: '(?s)- name: "deployer".*?- name: "kubectl"\n\s+alwaysPullImage: false\n\s+args: "infinity"\n\s+command: sleep.*?image: "alpine/k8s:1\.30\.14".*?runAsUser: 1000\n\s+ttyEnabled: false'
 
+  - it: gives the nonroot deployer writable Helm configuration cache and data directories
+    asserts:
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: '(?s)- name: "deployer".*?envVars:\n\s+- envVar:\n\s+key: HELM_CONFIG_HOME\n\s+value: /home/jenkins/agent/\.config/helm\n\s+- envVar:\n\s+key: HELM_CACHE_HOME\n\s+value: /home/jenkins/agent/\.cache/helm\n\s+- envVar:\n\s+key: HELM_DATA_HOME\n\s+value: /home/jenkins/agent/\.local/share/helm'
+
   - it: adds an EXCLUSIVE builder template with the builder label
     asserts:
       - matchRegex:

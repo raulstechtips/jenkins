@@ -213,6 +213,14 @@ jenkins:
       componentName: jenkins-deployer # Do not share the generic Jenkins label.
       customJenkinsLabels: [deployer] # Let deployment stages request this agent.
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
+      # The non-root tools container cannot write Helm's default paths under /.
+      envVars:
+        - name: HELM_CONFIG_HOME
+          value: /home/jenkins/agent/.config/helm
+        - name: HELM_CACHE_HOME
+          value: /home/jenkins/agent/.cache/helm
+        - name: HELM_DATA_HOME
+          value: /home/jenkins/agent/.local/share/helm
       # Keep the agent pod label required by the upstream NetworkPolicy.
       podLabels:
         jenkins/jenkins-jenkins-agent: "true" # Match release jenkins and agent component jenkins-agent.
