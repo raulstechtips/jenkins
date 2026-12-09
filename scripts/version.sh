@@ -14,12 +14,12 @@ else
 fi
 
 CHART_VERSION=$(yq '.version' charts/Chart.yaml)
-if ! [[ "$CHART_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+if ! [[ "$CHART_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
   echo '::error::Version in charts/Chart.yaml must be X.Y.Z.'
   exit 1
 fi
 IFS=. read -r MAJOR MINOR PATCH <<<"$CHART_VERSION"
-VERSION="${MAJOR}.${MINOR}.$((10#$PATCH + 1))-${TYPE}-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))-${TYPE}-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
 
 echo "VERSION=$VERSION"
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then

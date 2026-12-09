@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a release opens a `cluster-config` pull request for `argo/prod/jenkins.yaml`. The library no longer uses `project-name` as a default target ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
 - Run the `builder`, `builder-medium` and `builder-large` templates in the `jenkins-builds` namespace, because Kaniko runs as root. Pipelines must set `namespace 'jenkins-builds'` next to `inheritFrom` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Meet the Pod Security `restricted` level in the `jenkins` namespace: the controller pod uses the `RuntimeDefault` seccomp profile, every controller container drops all capabilities, and `jenkins.agent.restrictedPssSecurityContext` sets the restricted fields on agent containers. The Kaniko containers set their own fields (root, default capabilities) ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Turn off the upstream NetworkPolicies. They allowed ingress to the controller from any source and all egress ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Rewrite the patch-number arithmetic in the GitHub Actions backup scripts so the strict Opengrep bash parser can read them. The Jenkins Opengrep scan failed with exit code 3 on these files ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
 - Give the non-root deployer writable Helm configuration, cache, and data directories under the agent workspace. This fixes `helm repo add` failing with `mkdir /.config: permission denied` ([DEVSECOPS-218](https://raulstechtips.atlassian.net/browse/DEVSECOPS-218)).
 
 ## [0.1.0] - 2026-11-08
