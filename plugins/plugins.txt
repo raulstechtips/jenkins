@@ -14,3 +14,4 @@ job-dsl:3732.v9a_c49a_61a_313
 basic-branch-build-strategies:317.v85b_331d6cc42
 ignore-committer-strategy:63.v7e87d06b_a_30c
 pipeline-graph-view:1053.v9df19e6ceed2
+uno-choice:2.8.11
