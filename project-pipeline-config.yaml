@@ -3,6 +3,8 @@ project-config:
   project-description: "Jenkins wrapper chart and baked controller image"
   project-namespace: jenkins
   publish-targets: [ghcr]
+  argo-release-targets:
+    - jenkins
   test-command: "bash plugins/lock.sh --check"
   docker-image:
     name: jenkins-controller
