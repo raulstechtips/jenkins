@@ -58,7 +58,7 @@ if ! [[ "$OLD_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
   echo '::error::Version in charts/Chart.yaml must be X.Y.Z.' >&2
   exit 1
 fi
-NEW_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+NEW_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((${BASH_REMATCH[3]} + 1))"
 sed -E "s/^version: .*/version: $NEW_VERSION/" "$TARGET_CHART" >"$work/Chart.new"
 cat "$work/Chart.new" >"$TARGET_CHART"
 
