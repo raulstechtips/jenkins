@@ -9,37 +9,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Add the `uno-choice` (Active Choices) plugin, pinned to `2.8.11`. The platform-operations `Jobs/Release` job uses it for a repository drop-down list that a Groovy script fills each time the parameter page opens, and for the Major, Minor and Patch radio buttons. `plugins/lock.sh` also updated the dependencies in `plugins.lock.txt` to their newest compatible versions ([DEVSECOPS-238](https://raulstechtips.atlassian.net/browse/DEVSECOPS-238)).
-- Add the `builder-large` agent pod template. It is the same as `builder`, but its Kaniko container requests 10Gi of memory with a 12Gi limit, for image builds that need more memory, such as the Infisical fork ([DEVSECOPS-208](https://raulstechtips.atlassian.net/browse/DEVSECOPS-208)).
-- Add the `builder-medium` agent pod template. It is the same as `builder`, but its Kaniko container requests 5Gi of memory with a 7Gi limit, for image builds that need more than 4Gi, such as the SereneWealth backend ([SWEALTH-380](https://raulstechtips.atlassian.net/browse/SWEALTH-380)).
-- Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, NetworkPolicies deny all traffic in the `jenkins` namespace except DNS egress, then allow: Traefik and the agents to the controller, the controller to the API server, Traefik and the public internet, the agents to the controller, Traefik, the public internet and `networkPolicy.agentExtraEgress`, and the `deployer` agents to the API server ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
-- Add the `jenkins-builds` namespace (Pod Security `baseline`) with the controller agent permissions and a NetworkPolicy for the Kaniko builder pods ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+- [DEVSECOPS-238](https://raulstechtips.atlassian.net/browse/DEVSECOPS-238)
+  - Add the `uno-choice` (Active Choices) plugin, pinned to `2.8.11`. The platform-operations `Jobs/Release` job uses it for a repository drop-down list that a Groovy script fills each time the parameter page opens, and for the Major, Minor and Patch radio buttons. `plugins/lock.sh` also updated the dependencies in `plugins.lock.txt` to their newest compatible versions ().
+
+- [DEVSECOPS-208](https://raulstechtips.atlassian.net/browse/DEVSECOPS-208)
+  - Add the `builder-large` agent pod template. It is the same as `builder`, but its Kaniko container requests 10Gi of memory with a 12Gi limit, for image builds that need more memory, such as the Infisical fork.
+
+- [SWEALTH-380](https://raulstechtips.atlassian.net/browse/SWEALTH-380)
+  - Add the `builder-medium` agent pod template. It is the same as `builder`, but its Kaniko container requests 5Gi of memory with a 7Gi limit, for image builds that need more than 4Gi, such as the SereneWealth backend.
+
+- [DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)
+  - Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, NetworkPolicies deny all traffic in the `jenkins` namespace except DNS egress, then allow: Traefik and the agents to the controller, the controller to the API server, Traefik and the public internet, the agents to the controller, Traefik, the public internet and `networkPolicy.agentExtraEgress`, and the `deployer` agents to the API server.
+  - Add the `jenkins-builds` namespace (Pod Security `baseline`) with the controller agent permissions and a NetworkPolicy for the Kaniko builder pods.
 
 ### Changed
 
-- Set `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a release opens a `cluster-config` pull request for `argo/prod/jenkins.yaml`. The library no longer uses `project-name` as a default target ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
-- Run the `builder`, `builder-medium` and `builder-large` templates in the `jenkins-builds` namespace, because Kaniko runs as root. Pipelines must set `namespace 'jenkins-builds'` next to `inheritFrom` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
-- Meet the Pod Security `restricted` level in the `jenkins` namespace: the controller pod uses the `RuntimeDefault` seccomp profile, every controller container drops all capabilities, and `jenkins.agent.restrictedPssSecurityContext` sets the restricted fields on agent containers. The Kaniko containers set their own fields (root, default capabilities) ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
-- Turn off the upstream NetworkPolicies. They allowed ingress to the controller from any source and all egress ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
-- Publish the chart and the `jenkins-controller` image to GHCR instead of Harbor, so the PROD cluster pulls Jenkins without a dependency on the dev cluster. Turn off `argo-deploy`, because Jenkins no longer runs on the dev cluster; change the PROD Argo file in `cluster-config` by hand ([DEVSECOPS-230](https://raulstechtips.atlassian.net/browse/DEVSECOPS-230)).
-- Move the Kaniko container resources of `builder-medium` and `builder-large` into the new `jenkins.kanikoResources.medium` and `jenkins.kanikoResources.large` values. The pod `yamlTemplate` reads them, so an environment values file can override one key, such as `jenkins.kanikoResources.large.requests.cpu`, without a copy of the Kaniko container. The defaults are the same as before: no CPU limit, a 10m CPU request, and 5Gi/7Gi (medium) and 10Gi/12Gi (large) memory ([DEVSECOPS-23](https://raulstechtips.atlassian.net/browse/DEVSECOPS-23)).
+- [DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)
+  - Set `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a release opens a `cluster-config` pull request for `argo/prod/jenkins.yaml`. The library no longer uses `project-name` as a default target.
+
+- [DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)
+  - Run the `builder`, `builder-medium` and `builder-large` templates in the `jenkins-builds` namespace, because Kaniko runs as root. Pipelines must set `namespace 'jenkins-builds'` next to `inheritFrom`.
+  - Meet the Pod Security `restricted` level in the `jenkins` namespace: the controller pod uses the `RuntimeDefault` seccomp profile, every controller container drops all capabilities, and `jenkins.agent.restrictedPssSecurityContext` sets the restricted fields on agent containers. The Kaniko containers set their own fields (root, default capabilities).
+  - Turn off the upstream NetworkPolicies. They allowed ingress to the controller from any source and all egress.
+
+- [DEVSECOPS-230](https://raulstechtips.atlassian.net/browse/DEVSECOPS-230)
+  - Publish the chart and the `jenkins-controller` image to GHCR instead of Harbor, so the PROD cluster pulls Jenkins without a dependency on the dev cluster. Turn off `argo-deploy`, because Jenkins no longer runs on the dev cluster; change the PROD Argo file in `cluster-config` by hand.
+
+- [DEVSECOPS-23](https://raulstechtips.atlassian.net/browse/DEVSECOPS-23)
+  - Move the Kaniko container resources of `builder-medium` and `builder-large` into the new `jenkins.kanikoResources.medium` and `jenkins.kanikoResources.large` values. The pod `yamlTemplate` reads them, so an environment values file can override one key, such as `jenkins.kanikoResources.large.requests.cpu`, without a copy of the Kaniko container. The defaults are the same as before: no CPU limit, a 10m CPU request, and 5Gi/7Gi (medium) and 10Gi/12Gi (large) memory.
 
 ### Fixed
 
-- Rewrite the patch-number arithmetic in the GitHub Actions backup scripts so the strict Opengrep bash parser can read them. The Jenkins Opengrep scan failed with exit code 3 on these files ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
-- Give the non-root deployer writable Helm configuration, cache, and data directories under the agent workspace. This fixes `helm repo add` failing with `mkdir /.config: permission denied` ([DEVSECOPS-218](https://raulstechtips.atlassian.net/browse/DEVSECOPS-218)).
+- [DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)
+  - Rewrite the patch-number arithmetic in the GitHub Actions backup scripts so the strict Opengrep bash parser can read them. The Jenkins Opengrep scan failed with exit code 3 on these files.
+
+- [DEVSECOPS-218](https://raulstechtips.atlassian.net/browse/DEVSECOPS-218)
+  - Give the non-root deployer writable Helm configuration, cache, and data directories under the agent workspace. This fixes `helm repo add` failing with `mkdir /.config: permission denied`.
 
 ## [0.1.0] - 2026-11-08
 
 ### Added
 
-- Move Jenkins out of [cluster-config](https://github.com/raulstechtips/cluster-config) into this standalone repo, which manages the Jenkins chart ([DEVSECOPS-32](https://raulstechtips.atlassian.net/browse/DEVSECOPS-32)).
+- [DEVSECOPS-32](https://raulstechtips.atlassian.net/browse/DEVSECOPS-32)
+  - Move Jenkins out of [cluster-config](https://github.com/raulstechtips/cluster-config) into this standalone repo, which manages the Jenkins chart.
 
 ### Changed
 
-- Set the chart version to `0.0.0` and remove `appVersion`, because the build version comes from the release tags and the controller image tag comes from the chart version ([DEVSECOPS-191](https://raulstechtips.atlassian.net/browse/DEVSECOPS-191)).
-- Add the `ignore-committer-strategy` plugin and use it in the organization folder build strategies, so a push with only `raulstechtips-jenkins[bot]` commits starts no branch build ([DEVSECOPS-191](https://raulstechtips.atlassian.net/browse/DEVSECOPS-191)).
-- Raise the `checks-api` pin to `434.va_a_3dd79d7723`, which the plugin's `junit` dependency needs ([DEVSECOPS-191](https://raulstechtips.atlassian.net/browse/DEVSECOPS-191)).
+- [DEVSECOPS-191](https://raulstechtips.atlassian.net/browse/DEVSECOPS-191)
+  - Set the chart version to `0.0.0` and remove `appVersion`, because the build version comes from the release tags and the controller image tag comes from the chart version.
+  - Add the `ignore-committer-strategy` plugin and use it in the organization folder build strategies, so a push with only `raulstechtips-jenkins[bot]` commits starts no branch build.
+  - Raise the `checks-api` pin to `434.va_a_3dd79d7723`, which the plugin's `junit` dependency needs.
 
 [Unreleased]: https://github.com/raulstechtips/jenkins/compare/0.1.0...HEAD
 [0.1.0]: https://github.com/raulstechtips/jenkins/releases/tag/0.1.0
