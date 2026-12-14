@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - [DEVSECOPS-247](https://raulstechtips.atlassian.net/browse/DEVSECOPS-247)
-  - Raise the generic agent shell container memory limit from 512Mi to 1Gi.
+  - Raise the generic agent shell container memory limit from 512Mi to 2Gi.
 
 ## [1.0.0] - 2026-12-12
 

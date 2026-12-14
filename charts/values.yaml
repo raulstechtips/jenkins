@@ -211,7 +211,7 @@ jenkins:
             memory: 50Mi
           limits:
             cpu: "" # Keep the shell CPU limit unset.
-            memory: 1Gi # Give pipeline shell commands more memory than the agent default.
+            memory: 2Gi # Give pipeline shell commands more memory than the agent default.
   # Require an explicit deployer label for work with cluster credentials.
   additionalAgents:
     # Merge this template into the same upstream Kubernetes cloud.
