@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [DEVSECOPS-220](https://raulstechtips.atlassian.net/browse/DEVSECOPS-220)
+  - Raise the generic agent jnlp container memory limit from 512Mi to 2Gi, so the git checkout of a large repository is not OOM-killed. The builder and deployer jnlp limits stay at 512Mi.
+
 - [DEVSECOPS-247](https://raulstechtips.atlassian.net/browse/DEVSECOPS-247)
   - Raise the generic agent shell container memory limit from 512Mi to 2Gi.
 
