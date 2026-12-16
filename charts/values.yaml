@@ -182,6 +182,8 @@ jenkins:
       requests:
         cpu: 10m # Reserve 10m for jnlp and the shell container.
         memory: 50Mi # Reserve 50Mi for the default agent container.
+      limits:
+        memory: 2Gi # jnlp runs the git checkout; a full fetch of a large repo needs more than 512Mi.
     # Apply pod-level token and user restrictions.
     yamlTemplate: |-
       apiVersion: v1 # Use the Kubernetes Pod API.
@@ -219,6 +221,10 @@ jenkins:
       podName: deployer # Give deployment pods a separate name.
       componentName: jenkins-deployer # Do not share the generic Jenkins label.
       customJenkinsLabels: [deployer] # Let deployment stages request this agent.
+      # Keep jnlp at 512Mi; only the generic pod runs the large git checkout.
+      resources:
+        limits:
+          memory: 512Mi
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
       # The non-root tools container cannot write Helm's default paths under /.
       envVars:
@@ -263,6 +269,10 @@ jenkins:
       namespace: jenkins-builds
       componentName: jenkins-builder # Do not share the generic Jenkins label.
       customJenkinsLabels: [builder] # Let image build stages request this agent.
+      # Keep jnlp at 512Mi; only the generic pod runs the large git checkout.
+      resources:
+        limits:
+          memory: 512Mi
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
       # Keep the agent pod label required by the upstream NetworkPolicy.
       podLabels:
@@ -312,6 +322,10 @@ jenkins:
       namespace: jenkins-builds # Same namespace as builder.
       componentName: jenkins-builder-large # Do not share the builder Jenkins label.
       customJenkinsLabels: [builder-large] # Let large image build stages request this agent.
+      # Keep jnlp at 512Mi; only the generic pod runs the large git checkout.
+      resources:
+        limits:
+          memory: 512Mi
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
       # Keep the agent pod label required by the upstream NetworkPolicy.
       podLabels:
@@ -364,6 +378,10 @@ jenkins:
       namespace: jenkins-builds # Same namespace as builder.
       componentName: jenkins-builder-medium # Do not share the builder Jenkins label.
       customJenkinsLabels: [builder-medium] # Let medium image build stages request this agent.
+      # Keep jnlp at 512Mi; only the generic pod runs the large git checkout.
+      resources:
+        limits:
+          memory: 512Mi
       nodeUsageMode: EXCLUSIVE # Do not accept work without this agent label.
       # Keep the agent pod label required by the upstream NetworkPolicy.
       podLabels:
