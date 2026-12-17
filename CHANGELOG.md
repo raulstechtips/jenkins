@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [DEVSECOPS-250](https://raulstechtips.atlassian.net/browse/DEVSECOPS-250)
-  - Add the SonarQube Scanner plugin to the controller and an optional SonarQube server configuration that references a Jenkins credential.
+  - Add the SonarQube Scanner for Jenkins plugin to the controller image.
 
 ### Changed
 

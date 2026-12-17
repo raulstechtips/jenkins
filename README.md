@@ -86,7 +86,6 @@ The values file has two parts.
 | `infisical` | empty `authRef`, `projectSlug`, `environmentSlug` and `push` | The Infisical connection. Pulls use `authRef`. The escape-hatch push uses `push.hostAPI` and `push.credentialsRef`. |
 | `oidc` | `enabled: false` | Keycloak login with PKCE. Set `oidc.issuer` to the Keycloak realm URL `<issuer>`. Groups `jenkins-admins` and `jenkins-users`. |
 | `github` | `enabled: false` | The GitHub App credential (`github-app`) and the webhook secret, from `/jenkins/github`. |
-| `sonarqube` | `enabled: false`, empty `serverUrl` | The SonarQube installation `sonarqube-prod`, which uses the Jenkins credential `jenkins-sonarqube`. |
 | `escapeHatch` | `pushToInfisical: false` | Copies the break-glass admin password to Infisical `/jenkins/admin`. |
 | `additionalSecrets` | `[]` | More Infisical secrets. Each entry can become a Jenkins credential, for example a `secretFile` kubeconfig for another cluster. |
 | `uiRoute` | `enabled: false` | The IngressRoute for the Jenkins UI on `<ui-host>`. |
@@ -144,34 +143,6 @@ Pin the version in each `Jenkinsfile`:
 ```groovy
 @Library('<name>@<version>') _
 ```
-
-### SonarQube production values
-
-SonarQube is off by default. Enable it in a separate production rollout after the
-controller image includes the SonarQube Scanner for Jenkins plugin. In
-`cluster-config/apps/prod/jenkins.yaml`, add the `sonarqube` block and append the
-entry below to the existing `additionalSecrets` list. Keep the current Infisical
-authentication settings and the other list entries.
-
-```yaml
-sonarqube:
-  enabled: true
-  serverUrl: https://sonar.prod.raulstechtips.dev
-additionalSecrets:
-  - name: jenkins-sonarqube
-    secretPath: /jenkins/sonarqube
-    keys:
-      text: SONAR_TOKEN
-    jenkinsCredential:
-      type: secretText
-      description: "SonarQube token for pipeline scans"
-```
-
-Store the token only in the production Infisical environment at
-`/jenkins/sonarqube` under `SONAR_TOKEN`. Jenkins reads the synced Secret as a
-Secret Text credential named `jenkins-sonarqube`. Do not add it to
-`jenkins.controller.additionalExistingSecrets`. Pipelines select the installation
-with `withSonarQubeEnv('sonarqube-prod')`.
 
 ## 6. Operator one-time setup
 
