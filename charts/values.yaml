@@ -26,6 +26,10 @@ github:
   enabled: false # Enable only when the GitHub App is ready.
   secretPath: /jenkins/github # Read App credentials from a separate folder.
   credentialId: github-app # Use a stable Jenkins credential identifier.
+# Configure the sonarqube-prod installation with the jenkins-sonarqube credential.
+sonarqube:
+  enabled: false # Enable only when the controller image includes the SonarQube Scanner plugin.
+  serverUrl: "" # Set the SonarQube base URL in environment values.
 # Configure the copy of the generated recovery credentials.
 escapeHatch:
   pushToInfisical: false # Enable only when push authentication is configured.

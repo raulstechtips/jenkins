@@ -68,6 +68,14 @@
         "credentialId": { "type": "string", "minLength": 1 }
       }
     },
+    "sonarqube": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "serverUrl": { "type": "string" }
+      }
+    },
     "escapeHatch": {
       "type": "object",
       "additionalProperties": false,
