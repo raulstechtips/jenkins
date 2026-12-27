@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `job-dsl` from `3732.v9a_c49a_61a_313` to `3761.va_3c6516b_0739`.
+
 ### Fixed
 
 ## [1.1.0] - 2026-12-26
