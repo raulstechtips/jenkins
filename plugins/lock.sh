@@ -13,8 +13,8 @@ DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 TXT="$DIR/plugins.txt"
 LOCK="$DIR/plugins.lock.txt"
 # The tool version of the Dockerfile base image, for a run without Docker.
-TOOL_URL=https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.15.0/jenkins-plugin-manager-2.15.0.jar
-TOOL_SHA256=a86853ec2e2933f37a4b471ba65099b61e03c87a80c2ef8fe2315eb135672d43
+TOOL_URL=https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.17.0/jenkins-plugin-manager-2.17.0.jar
+TOOL_SHA256=791f4b82363b6ee5686c180cb203237b4452d25154102caa3c960d662714f497
 
 entries() {
   sed -e 's/#.*//' -e 's/[[:space:]]//g' "$1" | grep -v '^$' || true
