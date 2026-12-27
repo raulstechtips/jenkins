@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `configuration-as-code` from `2136.veb_3a_554550b_f` to `2165.vcf993974c8eb_`.
+
 ### Fixed
 
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
