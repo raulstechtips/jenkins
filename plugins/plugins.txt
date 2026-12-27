@@ -6,7 +6,7 @@ github-branch-source:1986.v801e40614d00
 configuration-as-code:2136.veb_3a_554550b_f
 oic-auth:4.731.v4932b_506e767
 matrix-auth:3.3
-github-checks:710.v756946918b_dd
+github-checks:722.v7a_d15b_1d0db_f
 checks-api:434.va_a_3dd79d7723
 kubernetes-credentials-provider:1.315.v92008589c044
 pipeline-utility-steps:3.810.va_7672d206740
