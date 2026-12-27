@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "One PR for all plugins, because they depend on each other. Their first number is not a major version",
+      "matchDatasources": ["jenkins-plugins"],
+      "groupName": "jenkins plugins",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "Version 1176 needs Jenkins 2.589, so this plugin must not block the others",
+      "matchDatasources": ["jenkins-plugins"],
+      "matchPackageNames": ["pipeline-graph-view"],
+      "groupName": null
+    }
+  ]
+}

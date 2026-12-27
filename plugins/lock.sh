@@ -2,15 +2,19 @@
 set -euo pipefail
 
 # Usage:
-#   bash plugins/lock.sh          Resolve plugins.txt and write plugins.lock.txt (needs Docker).
+#   bash plugins/lock.sh          Resolve plugins.txt and write plugins.lock.txt (needs Docker or Java).
 #   bash plugins/lock.sh --check  Check that plugins.lock.txt keeps every pin in plugins.txt.
 #
 # The resolve runs jenkins-plugin-cli in the Dockerfile base image, so it uses the
 # same Jenkins core and tool version as the image build. Direct pins in plugins.txt
 # stay as written; every dependency gets the newest version compatible with the core.
+# Without Docker, as in the Renovate job, Java runs the same tool for the same Jenkins core.
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 TXT="$DIR/plugins.txt"
 LOCK="$DIR/plugins.lock.txt"
+# The tool version of the Dockerfile base image, for a run without Docker.
+TOOL_URL=https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.15.0/jenkins-plugin-manager-2.15.0.jar
+TOOL_SHA256=a86853ec2e2933f37a4b471ba65099b61e03c87a80c2ef8fe2315eb135672d43
 
 entries() {
   sed -e 's/#.*//' -e 's/[[:space:]]//g' "$1" | grep -v '^$' || true
@@ -46,18 +50,31 @@ if [ "${1:-}" = "--check" ]; then
   exit 0
 fi
 [ $# = 0 ] || { echo "Usage: bash plugins/lock.sh [--check]" >&2; exit 2; }
-command -v docker >/dev/null || { echo "Required tool: docker" >&2; exit 1; }
+command -v docker >/dev/null || command -v java >/dev/null || { echo "Required tool: docker or java" >&2; exit 1; }
 
 BASE=$(sed -n 's/^FROM[[:space:]]\{1,\}\([^[:space:]]*\).*/\1/p' "$DIR/Dockerfile" | head -n 1)
 test -n "$BASE" || { echo "No FROM image in $DIR/Dockerfile" >&2; exit 1; }
 OUT=$(mktemp)
 ERR=$(mktemp)
 NEW=$(mktemp)
-trap 'rm -f "$OUT" "$ERR" "$NEW"' EXIT
+JAR=$(mktemp)
+trap 'rm -f "$OUT" "$ERR" "$NEW" "$JAR"' EXIT
 
-if ! docker run --rm --mount "type=bind,src=$TXT,dst=/tmp/plugins.txt,readonly" \
-  --entrypoint jenkins-plugin-cli "$BASE" \
-  --plugin-file /tmp/plugins.txt --latest true --no-download --list > "$OUT" 2> "$ERR"; then
+resolve() {
+  local options=(--latest true --no-download --list) core
+  if command -v docker >/dev/null; then
+    docker run --rm --mount "type=bind,src=$TXT,dst=/tmp/plugins.txt,readonly" \
+      --entrypoint jenkins-plugin-cli "$BASE" --plugin-file /tmp/plugins.txt "${options[@]}"
+    return
+  fi
+  core=$(sed -n 's/^jenkins\/jenkins:\([0-9][0-9.]*\).*/\1/p' <<< "$BASE")
+  test -n "$core" || { echo "No Jenkins version in $BASE" >&2; return 1; }
+  curl -fsSL --retry 2 -o "$JAR" "$TOOL_URL" &&
+    echo "$TOOL_SHA256  $JAR" | sha256sum -c - >&2 &&
+    java -jar "$JAR" --jenkins-version "$core" --plugin-file "$TXT" "${options[@]}"
+}
+
+if ! resolve > "$OUT" 2> "$ERR"; then
   cat "$ERR" >&2
   exit 1
 fi

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
+  - Update all plugins in one Renovate PR, because they depend on each other. `pipeline-graph-view` has its own PR, because its new version needs a newer Jenkins.
+  - Let `plugins/lock.sh` run with Java when Docker is not available, so that Renovate can regenerate the plugin lock.
+
 ### Fixed
 
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
