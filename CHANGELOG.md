@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
+  - Check the image name in the chart tests, but not its exact version. A version update no longer fails the tests.
+  - Accept quotation marks around the Helm folder settings in the chart tests, which version 5.15 of the upstream chart adds.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added
