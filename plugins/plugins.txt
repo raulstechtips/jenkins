@@ -2,7 +2,7 @@ kubernetes:4560.vc25b_83890c34
 workflow-aggregator:608.v67378e9d3db_1
 git:5.11.0
 github:1.47.0
-github-branch-source:1986.v801e40614d00
+github-branch-source:1989.v8b_98b_d4859b_7
 configuration-as-code:2136.veb_3a_554550b_f
 oic-auth:4.731.v4932b_506e767
 matrix-auth:3.3
