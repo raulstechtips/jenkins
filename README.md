@@ -175,13 +175,20 @@ finished image by digest, so a deployment does not resolve plugins again.
 `plugins/plugins.lock.txt` is generated from it. Do not edit the lock by hand.
 
 ```bash
-bash plugins/lock.sh          # resolve plugins.txt and write the lock (needs Docker)
+bash plugins/lock.sh          # resolve plugins.txt and write the lock (needs Docker or Java)
 bash plugins/lock.sh --check  # check that the lock keeps every pin (CI runs this)
 ```
 
 `lock.sh` runs `jenkins-plugin-cli --latest true --no-download` in the Dockerfile
 base image. The pins in `plugins.txt` stay as written. Each dependency gets the
-newest version that is compatible with that Jenkins core.
+newest version that is compatible with that Jenkins core. Without Docker, Java runs
+the same tool for the same Jenkins version. Renovate updates the tool version and its
+checksum in `lock.sh`.
+
+Renovate updates the plugins in one PR, because they depend on each other, and runs
+`lock.sh` in that PR. `pipeline-graph-view` has its own PR, because version 1176 needs
+Jenkins 2.589. The rules are in `renovate.json`.
+
 The integration test fails if the image does not contain exactly the lock.
 
 ## 7. Runbook
