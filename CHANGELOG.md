@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `actions/checkout` from `v4.3.1` to `v7.0.1`.
+
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
   - Regenerate `plugins/plugins.lock.txt` in the Renovate PRs that update plugins.
   - Let Renovate update the version and checksum of the plugin tool in `plugins/lock.sh`.
