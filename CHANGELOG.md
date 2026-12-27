@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `actions/checkout` from `v4.3.1` to `v4.4.0`.
+  - Upgrade the `alpine/k8s` image from `1.30.14` to `1.37.4`.
+  - Upgrade the `debian` image from `a717a33` to `09afc60`.
+  - Upgrade the `docker.io/martizih/kaniko` image from `v1.28.6-debug` to `v1.29.4-debug`.
+  - Upgrade the `jenkins` chart from `5.9.73` to `5.15.25`.
+  - Upgrade `jenkins-shared-library` from `1.2.0` to `1.3.0`.
+  - Upgrade the `jenkins/jenkins` image from `2.580.1-jdk25` to `2.580.3-jdk25`.
+  - Upgrade `jenkinsci/plugin-installation-manager-tool` from `2.15.0` to `2.17.0`.
+
 - [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
   - Regenerate `plugins/plugins.lock.txt` in the Renovate PRs that update plugins.
   - Let Renovate update the version and checksum of the plugin tool in `plugins/lock.sh`.

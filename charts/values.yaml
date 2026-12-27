@@ -202,7 +202,7 @@ jenkins:
       - sideContainerName: shell # Expose a named shell container to pipelines.
         image: # Pin the multi-platform image index.
           repository: debian # Supply standard shell tools.
-          tag: "stable-slim@sha256:a717a33469731894e77e912ea7d714e27c2dc38ee6554fd1a3102e92999cfc66" # Prevent tag drift.
+          tag: "stable-slim@sha256:09afc6087a444deec19abd798c3329eb75ced50e45e37455e4fe638ef4bc84db" # Prevent tag drift.
         command: sleep # Keep the container ready for pipeline commands.
         args: infinity # Keep it alive for the pod lifetime.
         TTYEnabled: false # Do not allocate an interactive terminal.
@@ -256,7 +256,7 @@ jenkins:
         - sideContainerName: kubectl # Expose deployment tools to pipelines.
           image: # Pin the Kubernetes 1.30 tools image.
             repository: alpine/k8s # Supply kubectl and Helm together.
-            tag: "1.30.14" # Match the cluster Kubernetes minor version.
+            tag: "1.37.4" # Match the cluster Kubernetes minor version.
           command: sleep # Keep tools ready for pipeline commands.
           args: infinity # Keep the container alive for the pod lifetime.
           TTYEnabled: false # Do not allocate an interactive terminal.
@@ -304,7 +304,7 @@ jenkins:
         - sideContainerName: kaniko # Expose the image builder to pipelines.
           image: # Pin the multi-platform image index.
             repository: docker.io/martizih/kaniko # Supply the maintained Kaniko fork.
-            tag: "v1.28.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0" # Prevent tag drift.
+            tag: "v1.29.4-debug@sha256:7530b84d61662a85932d563bfc100cfa81918ec50d3ec6c779b87c30caa660df" # Prevent tag drift.
           command: /busybox/cat # Keep the container alive for pipeline commands.
           args: "" # Pass no arguments; the upstream template requires the key.
           TTYEnabled: true # Keep cat running while it waits for input.
@@ -359,7 +359,7 @@ jenkins:
         - sideContainerName: kaniko # Expose the image builder to pipelines.
           image: # Pin the multi-platform image index.
             repository: docker.io/martizih/kaniko # Supply the maintained Kaniko fork.
-            tag: "v1.28.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0" # Prevent tag drift.
+            tag: "v1.29.4-debug@sha256:7530b84d61662a85932d563bfc100cfa81918ec50d3ec6c779b87c30caa660df" # Prevent tag drift.
           command: /busybox/cat # Keep the container alive for pipeline commands.
           args: "" # Pass no arguments; the upstream template requires the key.
           TTYEnabled: true # Keep cat running while it waits for input.
@@ -415,7 +415,7 @@ jenkins:
         - sideContainerName: kaniko # Expose the image builder to pipelines.
           image: # Pin the multi-platform image index.
             repository: docker.io/martizih/kaniko # Supply the maintained Kaniko fork.
-            tag: "v1.28.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0" # Prevent tag drift.
+            tag: "v1.29.4-debug@sha256:7530b84d61662a85932d563bfc100cfa81918ec50d3ec6c779b87c30caa660df" # Prevent tag drift.
           command: /busybox/cat # Keep the container alive for pipeline commands.
           args: "" # Pass no arguments; the upstream template requires the key.
           TTYEnabled: true # Keep cat running while it waits for input.
