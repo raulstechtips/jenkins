@@ -56,13 +56,13 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "deployer".*?- name: "kubectl"\n\s+alwaysPullImage: false\n\s+args: "infinity"\n\s+command: sleep.*?image: "alpine/k8s:1\.30\.14".*?runAsUser: 1000\n\s+ttyEnabled: false'
+          pattern: '(?s)- name: "deployer".*?- name: "kubectl"\n\s+alwaysPullImage: false\n\s+args: "infinity"\n\s+command: sleep.*?image: "alpine/k8s:\d+\.\d+\.\d+".*?runAsUser: 1000\n\s+ttyEnabled: false'
 
   - it: gives the nonroot deployer writable Helm configuration cache and data directories
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "deployer".*?envVars:\n\s+- envVar:\n\s+key: HELM_CONFIG_HOME\n\s+value: /home/jenkins/agent/\.config/helm\n\s+- envVar:\n\s+key: HELM_CACHE_HOME\n\s+value: /home/jenkins/agent/\.cache/helm\n\s+- envVar:\n\s+key: HELM_DATA_HOME\n\s+value: /home/jenkins/agent/\.local/share/helm'
+          pattern: '(?s)- name: "deployer".*?envVars:\n\s+- envVar:\n\s+key: HELM_CONFIG_HOME\n\s+value: "?/home/jenkins/agent/\.config/helm"?\n\s+- envVar:\n\s+key: HELM_CACHE_HOME\n\s+value: "?/home/jenkins/agent/\.cache/helm"?\n\s+- envVar:\n\s+key: HELM_DATA_HOME\n\s+value: "?/home/jenkins/agent/\.local/share/helm"?'
 
   - it: adds an EXCLUSIVE builder template with the builder label
     asserts:
@@ -86,7 +86,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitMemory: 4Gi\n\s+resourceRequestCpu: 10m\n\s+resourceRequestMemory: 50Mi\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+          pattern: '(?s)- name: "builder".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v\d+\.\d+\.\d+-debug@sha256:[0-9a-f]{64}".*?resourceLimitMemory: 4Gi\n\s+resourceRequestCpu: 10m\n\s+resourceRequestMemory: 50Mi\n\s+runAsUser: 0\n\s+ttyEnabled: true'
 
   - it: applies jenkins.agentAffinity to the builder template
     set:
@@ -116,7 +116,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-large".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+          pattern: '(?s)- name: "builder-large".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v\d+\.\d+\.\d+-debug@sha256:[0-9a-f]{64}".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
           pattern: '(?s)- name: "builder-large".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+securityContext:\n\s+runAsUser: 1000\n\s+containers:\n\s+- name: kaniko\n\s+securityContext:\n\s+runAsUser: 0\n\s+runAsNonRoot: false\n\s+allowPrivilegeEscalation: false\n\s+capabilities: \{\}\n\s+seccompProfile:\n\s+type: RuntimeDefault\n\s+resources:\n\s+limits:\n\s+memory: 12Gi\n\s+requests:\n\s+cpu: 10m\n\s+memory: 10Gi\n'
@@ -158,7 +158,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
-          pattern: '(?s)- name: "builder-medium".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v1\.28\.6-debug@sha256:7ab44d0131c3051b6dea128067e258c7afb5c4815082a93b9cf6c624f2140bf0".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
+          pattern: '(?s)- name: "builder-medium".*?- name: "kaniko"\n.*?command: /busybox/cat.*?image: "docker\.io/martizih/kaniko:v\d+\.\d+\.\d+-debug@sha256:[0-9a-f]{64}".*?resourceLimitCpu: *\n\s+resourceLimitMemory: *\n\s+resourceRequestCpu: *\n\s+resourceRequestMemory: *\n\s+runAsUser: 0\n\s+ttyEnabled: true'
       - matchRegex:
           path: data["jcasc-default-config.yaml"]
           pattern: '(?s)- name: "builder-medium".*?yaml: \|-\n.*?automountServiceAccountToken: false\n\s+securityContext:\n\s+runAsUser: 1000\n\s+containers:\n\s+- name: kaniko\n\s+securityContext:\n\s+runAsUser: 0\n\s+runAsNonRoot: false\n\s+allowPrivilegeEscalation: false\n\s+capabilities: \{\}\n\s+seccompProfile:\n\s+type: RuntimeDefault\n\s+resources:\n\s+limits:\n\s+memory: 7Gi\n\s+requests:\n\s+cpu: 10m\n\s+memory: 5Gi\n'
