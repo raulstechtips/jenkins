@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade `pipeline-graph-view` from `1053.v9df19e6ceed2` to `1176.v7f04b_3a_11877`.
+
+- Dependency updates
   - Upgrade `actions/checkout` from `v4.3.1` to `v4.4.0`.
   - Upgrade the `alpine/k8s` image from `1.30.14` to `1.37.4`.
   - Upgrade the `debian` image from `a717a33` to `09afc60`.
