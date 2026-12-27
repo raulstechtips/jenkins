@@ -182,8 +182,8 @@ bash plugins/lock.sh --check  # check that the lock keeps every pin (CI runs thi
 `lock.sh` runs `jenkins-plugin-cli --latest true --no-download` in the Dockerfile
 base image. The pins in `plugins.txt` stay as written. Each dependency gets the
 newest version that is compatible with that Jenkins core. Without Docker, Java runs
-the same tool for the same Jenkins version. If the base image gets a newer tool, change
-`TOOL_URL` and `TOOL_SHA256` in `lock.sh`.
+the same tool for the same Jenkins version. Renovate updates the tool version and its
+checksum in `lock.sh`.
 
 Renovate updates the plugins in one PR, because they depend on each other, and runs
 `lock.sh` in that PR. `pipeline-graph-view` has its own PR, because version 1176 needs

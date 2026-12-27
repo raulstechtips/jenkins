@@ -1,5 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customDatasources": {
+    "plugin-manager": {
+      "description": "Versions and checksums of the Jenkins plugin tool. Its checksum file has no file name, so github-release-attachments returns a wrong checksum",
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/jenkinsci/plugin-installation-manager-tool/releases?per_page=100",
+      "transformTemplates": [
+        "{\"sourceUrl\":\"https://github.com/jenkinsci/plugin-installation-manager-tool\",\"releases\":[$[prerelease=false].{\"version\":tag_name,\"releaseTimestamp\":published_at,\"digest\":$substringAfter(assets[$contains(name,/\\.jar$/) and digest][0].digest,\"sha256:\")}]}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Jenkins plugin tool in lock.sh",
+      "managerFilePatterns": ["/^plugins/lock\\.sh$/"],
+      "matchStrings": [
+        "TOOL_URL=https://github\\.com/(?<depName>jenkinsci/plugin-installation-manager-tool)/releases/download/(?<currentValue>[^/\\s]+)/jenkins-plugin-manager-\\S+\\.jar\\nTOOL_SHA256=(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "custom.plugin-manager",
+      "autoReplaceStringTemplate": "TOOL_URL=https://github.com/{{{depName}}}/releases/download/{{{newValue}}}/jenkins-plugin-manager-{{{newValue}}}.jar\nTOOL_SHA256={{{newDigest}}}"
+    }
+  ],
   "packageRules": [
     {
       "description": "One PR for all plugins, because they depend on each other. Their first number is not a major version",
