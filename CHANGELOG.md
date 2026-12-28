@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade the `jenkins` chart from `5.15.25` to `5.15.26`.
+
+- Dependency updates
   - Upgrade `job-dsl` from `3767.v1445a_5595941` to `3768.vd62296a_0e79e`.
 
 - Dependency updates
