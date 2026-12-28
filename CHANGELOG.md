@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade `checks-api` from `434.va_a_3dd79d7723` to `441.v54e82638ca_71`.
+  - Upgrade `configuration-as-code` from `2136.veb_3a_554550b_f` to `2165.vcf993974c8eb_`.
+  - Upgrade `git` from `5.11.0` to `5.11.1`.
+  - Upgrade `github` from `1.47.0` to `1.48.0`.
+  - Upgrade `github-branch-source` from `1986.v801e40614d00` to `1989.v8b_98b_d4859b_7`.
+  - Upgrade `github-checks` from `710.v756946918b_dd` to `722.v7a_d15b_1d0db_f`.
+  - Upgrade `job-dsl` from `3732.v9a_c49a_61a_313` to `3767.v1445a_5595941`.
+  - Upgrade `kubernetes` from `4560.vc25b_83890c34` to `4568.v451eb_61b_83ea_`.
+  - Upgrade `kubernetes-credentials-provider` from `1.315.v92008589c044` to `1.324.v5271cd145cb_1`.
+  - Upgrade `matrix-auth` from `3.3` to `3.3.1`.
+  - Upgrade `oic-auth` from `4.731.v4932b_506e767` to `4.741.ve990de97ea_5b_`.
+  - Upgrade `pipeline-utility-steps` from `3.810.va_7672d206740` to `3.816.va_79220a_c9111`.
+  - Upgrade `uno-choice` from `2.8.11` to `2.8.12`.
+
+- Dependency updates
   - Upgrade `actions/checkout` from `v4.3.1` to `v4.4.0`.
   - Upgrade the `alpine/k8s` image from `1.30.14` to `1.37.4`.
   - Upgrade the `debian` image from `a717a33` to `09afc60`.
