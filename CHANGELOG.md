@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade `job-dsl` from `3767.v1445a_5595941` to `3768.vd62296a_0e79e`.
+
+- Dependency updates
   - Upgrade `checks-api` from `434.va_a_3dd79d7723` to `441.v54e82638ca_71`.
   - Upgrade `configuration-as-code` from `2136.veb_3a_554550b_f` to `2165.vcf993974c8eb_`.
   - Upgrade `git` from `5.11.0` to `5.11.1`.
