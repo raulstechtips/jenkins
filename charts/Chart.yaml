@@ -2,7 +2,7 @@ apiVersion: v2
 name: jenkins
 description: Jenkins wrapper chart with JCasC, Keycloak OIDC and Infisical secrets.
 type: application
-version: 1.2.0-main-ab570-28
+version: 1.2.0-main-72c45-29
 dependencies:
   - name: jenkins
     version: 5.15.25
