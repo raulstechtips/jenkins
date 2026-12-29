@@ -171,6 +171,9 @@ jenkins:
   # Use the generic pod for build work without cluster credentials.
   agent:
     showRawYaml: false # Keep full pod definitions out of build logs.
+    # Active containers change each $ in an environment variable to $$, which breaks credentials that
+    # contain a $, such as the Harbor user: https://github.com/jenkinsci/kubernetes-plugin/issues/2911
+    activeContainers: false
     # The plugin sets restricted fields on every agent container that does not set them itself:
     # no privilege escalation, runAsNonRoot, RuntimeDefault seccomp, all capabilities dropped.
     # This also covers the containers that pipelines add. Kaniko sets its own fields (builders).

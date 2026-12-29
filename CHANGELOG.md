@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Hotfix: Set `jenkins.agent.activeContainers` to `false`, so registry logins with a `$` in the username work again.
+
 ## [2.0.0] - 2026-12-28
 
 ### Changed

@@ -214,6 +214,12 @@ tests:
           path: data["jcasc-default-config.yaml"]
           pattern: '(?s)- name: "generic"\n\s+namespace: "jenkins"\n.*?- name: "builder"\n\s+namespace: "jenkins-builds"\n.*?- name: "builder-large"\n\s+namespace: "jenkins-builds"\n.*?- name: "builder-medium"\n\s+namespace: "jenkins-builds"\n.*?- name: "deployer"\n\s+namespace: "jenkins"\n'
 
+  - it: turns off active containers, which corrupt environment variables that contain a dollar sign
+    asserts:
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: 'activeContainers: false\n'
+
   - it: turns on the restricted Pod Security context for all agent containers
     asserts:
       - matchRegex:
