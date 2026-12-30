@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `configuration-as-code` from `2165.vcf993974c8eb_` to `2166.v72b_0b_61a_8482`.
+  - Upgrade `job-dsl` from `3768.vd62296a_0e79e` to `3775.vcb_e6f48888f3`.
+
 ### Fixed
 
 ## [2.1.0] - 2026-12-30
