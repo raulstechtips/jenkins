@@ -114,7 +114,7 @@ jenkins:
     image:
       registry: ghcr.io # Pull the tested controller from GHCR.
       repository: raulstechtips/jenkins-controller # Built from plugins/Dockerfile.
-      tag: "2.0.2" # Release packaging supplies <version>@sha256:<digest>.
+      tag: "2.1.0" # Release packaging supplies <version>@sha256:<digest>.
     installPlugins: false # Plugins are already installed in the controller image.
     # Pod security restricted level: nonroot, RuntimeDefault seccomp, no capabilities.
     podSecurityContextOverride:
