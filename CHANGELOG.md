@@ -11,11 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [2.1.1] - 2026-12-30
+
+### Changed
+
 - Dependency updates
   - Upgrade `configuration-as-code` from `2165.vcf993974c8eb_` to `2166.v72b_0b_61a_8482`.
   - Upgrade `job-dsl` from `3768.vd62296a_0e79e` to `3775.vcb_e6f48888f3`.
-
-### Fixed
 
 ## [2.1.0] - 2026-12-30
 
@@ -167,7 +171,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Add the `ignore-committer-strategy` plugin and use it in the organization folder build strategies, so a push with only `raulstechtips-jenkins[bot]` commits starts no branch build.
   - Raise the `checks-api` pin to `434.va_a_3dd79d7723`, which the plugin's `junit` dependency needs.
 
-[Unreleased]: https://github.com/raulstechtips/jenkins/compare/2.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/jenkins/compare/2.1.1...HEAD
+[2.1.1]: https://github.com/raulstechtips/jenkins/compare/2.1.0...2.1.1
 [2.1.0]: https://github.com/raulstechtips/jenkins/compare/2.0.2...2.1.0
 [2.0.2]: https://github.com/raulstechtips/jenkins/compare/2.0.1...2.0.2
 [2.0.1]: https://github.com/raulstechtips/jenkins/compare/2.0.0...2.0.1
