@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+## [2.0.2] - 2026-12-30
+
+### Fixed
+
 - Hotfix: Turn on `jenkins.agent.garbageCollection` for the `jenkins` and `jenkins-builds` namespaces, so Jenkins deletes agent pods that stay after a cancelled build.
 
 ## [2.0.1] - 2026-12-29
@@ -151,7 +155,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Add the `ignore-committer-strategy` plugin and use it in the organization folder build strategies, so a push with only `raulstechtips-jenkins[bot]` commits starts no branch build.
   - Raise the `checks-api` pin to `434.va_a_3dd79d7723`, which the plugin's `junit` dependency needs.
 
-[Unreleased]: https://github.com/raulstechtips/jenkins/compare/2.0.1...HEAD
+[Unreleased]: https://github.com/raulstechtips/jenkins/compare/2.0.2...HEAD
+[2.0.2]: https://github.com/raulstechtips/jenkins/compare/2.0.1...2.0.2
 [2.0.1]: https://github.com/raulstechtips/jenkins/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/raulstechtips/jenkins/compare/1.1.0...2.0.0
 [1.1.0]: https://github.com/raulstechtips/jenkins/compare/1.0.0...1.1.0
