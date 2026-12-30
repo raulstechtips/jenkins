@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Hotfix: Turn on `jenkins.agent.garbageCollection` for the `jenkins` and `jenkins-builds` namespaces, so Jenkins deletes agent pods that stay after a cancelled build.
+
 ## [2.0.1] - 2026-12-29
 
 ### Fixed
