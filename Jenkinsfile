@@ -1,2 +1,2 @@
-@Library('jenkins-shared-library@2.0.0') _
+@Library('jenkins-shared-library@2.1.1') _
 clusterConfigurablePipeline()
