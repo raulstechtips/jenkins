@@ -220,6 +220,12 @@ tests:
           path: data["jcasc-default-config.yaml"]
           pattern: 'activeContainers: false\n'
 
+  - it: deletes orphan agent pods, also in the namespace of the Kaniko builders
+    asserts:
+      - matchRegex:
+          path: data["jcasc-default-config.yaml"]
+          pattern: 'garbageCollection:\n\s+namespaces: \|-\n\s+jenkins-builds\n\s+timeout: "300"\n'
+
   - it: turns on the restricted Pod Security context for all agent containers
     asserts:
       - matchRegex:

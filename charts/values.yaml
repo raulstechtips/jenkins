@@ -174,6 +174,12 @@ jenkins:
     # Active containers change each $ in an environment variable to $$, which breaks credentials that
     # contain a $, such as the Harbor user: https://github.com/jenkinsci/kubernetes-plugin/issues/2911
     activeContainers: false
+    # Jenkins tries only once to delete an agent pod. If that fails, for example when a build is cancelled
+    # while the API server is unavailable, the pod stays. This deletes agent pods that Jenkins no longer tracks.
+    garbageCollection:
+      enabled: true
+      namespaces: jenkins-builds # The jenkins namespace is always included. Must match builder.namespace.
+      timeout: 300 # Seconds since Jenkins last refreshed the pod. Jenkins refreshes live agents each minute.
     # The plugin sets restricted fields on every agent container that does not set them itself:
     # no privilege escalation, runAsNonRoot, RuntimeDefault seccomp, all capabilities dropped.
     # This also covers the containers that pipelines add. Kaniko sets its own fields (builders).
