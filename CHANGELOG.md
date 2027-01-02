@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade the `jenkins` chart from `5.16.1` to `5.18.1`.
+
 ### Fixed
 
 ## [2.1.1] - 2026-12-30
