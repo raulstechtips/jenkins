@@ -13,6 +13,6 @@ pipeline-utility-steps:3.816.va_79220a_c9111
 job-dsl:3775.vcb_e6f48888f3
 basic-branch-build-strategies:317.v85b_331d6cc42
 ignore-committer-strategy:63.v7e87d06b_a_30c
-pipeline-graph-view:1053.v9df19e6ceed2
+pipeline-graph-view:1191.vd6a_0c5730016
 uno-choice:2.8.12
 sonar:2.19.1
