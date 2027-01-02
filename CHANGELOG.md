@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `pipeline-graph-view` from `1053.v9df19e6ceed2` to `1191.vd6a_0c5730016`.
+
 ### Fixed
 
 ## [2.1.1] - 2026-12-30
